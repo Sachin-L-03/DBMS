@@ -84,8 +84,23 @@ const Cart = ({ cart, onRemove, onUpdateQuantity, onCheckout, customerID }) => {
                     <input
                       type="number"
                       min="1"
+                      max={item.TotalQuantity}
                       value={item.quantity}
-                      onChange={(e) => onUpdateQuantity(item.ProductID, parseInt(e.target.value))}
+                      onChange={(e) => {
+                        const newQuantity = parseInt(e.target.value);
+                        if (!newQuantity || newQuantity <= 0) {
+                          onRemove(item.ProductID);
+                          return;
+                        }
+                        if (newQuantity > item.TotalQuantity) {
+                          setError(`Only ${item.TotalQuantity} units available for ${item.Name}`);
+                          return;
+                        }
+                        setError('');
+                        onUpdateQuantity(item.ProductID, newQuantity);
+                        productAPI.trackUIInteraction(item.ProductID, 'update_quantity', newQuantity)
+                          .catch(err => console.error('Failed to track interaction:', err));
+                      }}
                       className="quantity-input"
                     />
                   </td>

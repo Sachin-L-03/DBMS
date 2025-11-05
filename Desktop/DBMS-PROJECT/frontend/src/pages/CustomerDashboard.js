@@ -41,10 +41,21 @@ const CustomerDashboard = () => {
     }
   };
 
-  const addToCart = (product) => {
+  const addToCart = async (product) => {
+    // Check if product is out of stock
+    if (!product.TotalQuantity || product.TotalQuantity <= 0) {
+      setError(`${product.Name} is out of stock`);
+      return;
+    }
+
     const existingItem = cart.find(item => item.ProductID === product.ProductID);
     
     if (existingItem) {
+      // Check if adding one more would exceed available quantity
+      if (existingItem.quantity + 1 > product.TotalQuantity) {
+        setError(`Cannot add more. Only ${product.TotalQuantity} units available for ${product.Name}`);
+        return;
+      }
       const updatedCart = cart.map(item =>
         item.ProductID === product.ProductID
           ? { ...item, quantity: item.quantity + 1 }
@@ -52,11 +63,26 @@ const CustomerDashboard = () => {
       );
       setCart(updatedCart);
       localStorage.setItem('cart', JSON.stringify(updatedCart));
+
+      // Track UI interaction
+      try {
+        await productAPI.trackUIInteraction(product.ProductID, 'update_quantity', existingItem.quantity + 1);
+      } catch (err) {
+        console.error('Failed to track interaction:', err);
+      }
     } else {
       const newCart = [...cart, { ...product, quantity: 1 }];
       setCart(newCart);
       localStorage.setItem('cart', JSON.stringify(newCart));
+
+      // Track UI interaction
+      try {
+        await productAPI.trackUIInteraction(product.ProductID, 'add_to_cart', 1);
+      } catch (err) {
+        console.error('Failed to track interaction:', err);
+      }
     }
+    setError(''); // Clear any existing errors
   };
 
   const removeFromCart = (productID) => {

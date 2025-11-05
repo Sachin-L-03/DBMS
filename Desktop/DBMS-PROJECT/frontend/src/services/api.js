@@ -53,7 +53,10 @@ export const productAPI = {
     api.post('/products', { name, category, pricePerUnit, growerID }),
   
   addHarvestBatch: (productID, batchNo, harvestDate, expiryDate, quantityAvailable) =>
-    api.post('/harvest-batch', { productID, batchNo, harvestDate, expiryDate, quantityAvailable })
+    api.post('/harvest-batch', { productID, batchNo, harvestDate, expiryDate, quantityAvailable }),
+  
+  trackUIInteraction: (productID, action, quantity) =>
+    api.post('/products/track-interaction', { productID, action, quantity })
 };
 
 // Recommendation APIs

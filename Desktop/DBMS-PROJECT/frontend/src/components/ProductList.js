@@ -21,8 +21,9 @@ const ProductList = ({ products, onAddToCart }) => {
             <button
               onClick={() => onAddToCart(product)}
               className="add-to-cart-btn"
+              disabled={!product.TotalQuantity || product.TotalQuantity <= 0}
             >
-              🛒 Add to Cart
+              {product.TotalQuantity > 0 ? '🛒 Add to Cart' : 'Out of Stock'}
             </button>
           </div>
         ))
